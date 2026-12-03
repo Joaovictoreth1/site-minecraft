@@ -2970,6 +2970,10 @@
                 window.addEventListener('keyup', (e) => {
                     this.player.keys[e.code] = false;
                 });
+                window.addEventListener('blur', () => {
+                    for (const key of Object.keys(this.player.keys)) this.player.keys[key] = false;
+                    this.player.mining.active = false;
+                });
 
                 // Controlos táteis para dispositivos móveis / tablets
                 document.querySelectorAll('.touch-btn').forEach(btn => {
@@ -2978,10 +2982,12 @@
                         e.preventDefault();
                         this.player.keys[key] = true;
                     });
-                    btn.addEventListener('touchend', (e) => {
+                    const release = (e) => {
                         e.preventDefault();
                         this.player.keys[key] = false;
-                    });
+                    };
+                    btn.addEventListener('touchend', release);
+                    btn.addEventListener('touchcancel', release);
                 });
 
                 const mobMine = document.getElementById('mob-btn-mine');
