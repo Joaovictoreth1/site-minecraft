@@ -2872,11 +2872,19 @@
                     mobUse.addEventListener('click', () => {
                         this.player.interactRightClick();
                     });
+                    mobUse.addEventListener('touchstart', (e) => {
+                        e.preventDefault();
+                        this.player.interactRightClick();
+                    });
                 }
 
                 const mobCraft = document.getElementById('mob-btn-craft');
                 if(mobCraft) {
                     mobCraft.addEventListener('click', () => {
+                        this.craftingUI.toggle();
+                    });
+                    mobCraft.addEventListener('touchstart', (e) => {
+                        e.preventDefault();
                         this.craftingUI.toggle();
                     });
                 }
