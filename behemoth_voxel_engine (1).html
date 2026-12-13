@@ -2818,11 +2818,11 @@
                         if(num >= 1 && num <= 9) this.player.selectSlot(num - 1);
                     }
 
-                    if(e.code === 'KeyE' && this.started && !this.paused && this.player.hp > 0) {
+                    if(e.code === 'KeyE' && !e.repeat && this.started && !this.paused && this.player.hp > 0) {
                         this.craftingUI.toggle();
                     }
 
-                    if((e.code === 'KeyP' || e.code === 'Escape') && this.started && this.player.hp > 0) {
+                    if((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat && this.started && this.player.hp > 0) {
                         if(this.craftingUI.open) {
                             this.craftingUI.toggle(false);
                         } else {
