@@ -11,7 +11,8 @@ python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
 Abra [a página do jogo](http://127.0.0.1:8080/behemoth_voxel_engine%20%281%29.html).
-Use **Como jogar** para consultar os controlos e **Conquistas** para conferir
-o progresso da sessão. Entre no mundo e use WASD para andar, os botões do rato
-para interagir, E para abrir o inventário e P ou Esc para pausar. Em ecrãs
-táteis, arraste no cenário para olhar e use os botões para jogar e pausar.
+Use **Como jogar** para consultar os controles e **Conquistas** para conferir
+o progresso da sessão. Entre no mundo e use WASD para andar, os botões do
+mouse para interagir, E para abrir o inventário e P ou Esc para pausar.
+Em telas sensíveis ao toque, arraste no cenário para olhar ao redor e use os
+botões na tela para jogar e pausar.

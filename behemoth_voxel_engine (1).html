@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Explora, extrai e constrói num mundo de blocos em 3D. Behemoth é uma demonstração independente inspirada em Minecraft para Xbox 360.">
+    <meta name="description" content="Explore, extraia recursos e construa em um mundo de blocos em 3D. Behemoth é uma demonstração independente inspirada em Minecraft para Xbox 360.">
     <meta name="theme-color" content="#192821">
     <title>Behemoth — Mundo de blocos em 3D</title>
     <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
@@ -226,7 +226,7 @@
     <div id="loading-screen">
         <p class="loading-brand">Behemoth</p>
         <div class="loader-bar-container"><div id="loader-fill"></div></div>
-        <p id="loader-text" class="field-label" role="status">A preparar o mundo de blocos…</p>
+        <p id="loader-text" class="field-label" role="status">Preparando o mundo de blocos…</p>
         <pre id="error-log"></pre>
     </div>
 
@@ -240,7 +240,7 @@
                 <div class="field-copy">
                     <p class="field-label field-accent">Mundo de blocos em 3D</p>
                     <h1 id="launch-title">Behemoth<span>.</span></h1>
-                    <p>Começa no forte, recolhe os primeiros mantimentos e explora um mundo que podes desmontar e reconstruir bloco a bloco.</p>
+                    <p>Comece no forte, reúna os primeiros suprimentos e explore um mundo que você pode desmontar e reconstruir bloco a bloco.</p>
                     <div class="field-actions">
                         <button type="button" id="btn-start" class="field-button field-primary">Entrar no mundo <span aria-hidden="true">↗</span></button>
                         <button type="button" id="btn-how-to" class="field-button">Como jogar</button>
@@ -254,7 +254,7 @@
             </div>
             <footer class="field-footer field-label">
                 <p>Demonstração independente inspirada em Minecraft para Xbox 360</p>
-                <p id="splash-text">Abre o Baú Inicial!</p>
+                <p id="splash-text">Abra o baú inicial!</p>
             </footer>
         </div>
     </main>
@@ -270,13 +270,13 @@
         <p class="field-label field-accent">Caderno / Primeiro dia</p>
         <h2 id="help-title">Como jogar</h2>
         <dl class="field-controls">
-            <div><dt>Movimento</dt><dd><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> para caminhar, <kbd>Espaço</kbd> para saltar ou nadar e <kbd>Shift</kbd> para agachar.</dd></div>
-            <div><dt>Interagir</dt><dd>Usa o botão direito do rato para abrir o baú inicial do forte, recolher mantimentos ou usar a bancada.</dd></div>
-            <div><dt>Extrair ou atacar</dt><dd>Mantém o botão esquerdo premido para partir blocos ou clica para atacar porcos, zombies e creepers.</dd></div>
+            <div><dt>Movimento</dt><dd><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> para caminhar, <kbd>Espaço</kbd> para pular ou nadar e <kbd>Shift</kbd> para agachar.</dd></div>
+            <div><dt>Interagir</dt><dd>Use o botão direito do mouse para abrir o baú inicial do forte, pegar suprimentos ou usar a bancada.</dd></div>
+            <div><dt>Extrair ou atacar</dt><dd>Segure o botão esquerdo para quebrar blocos ou clique para atacar porcos, zumbis e creepers.</dd></div>
             <div><dt>Fabricação e pausa</dt><dd><kbd>E</kbd> abre o inventário e a criação de tábuas, ferramentas e tochas. <kbd>P</kbd> ou <kbd>Esc</kbd> abre a pausa.</dd></div>
-            <div><dt>No toque</dt><dd>Arrasta no cenário para olhar. Usa os botões no ecrã para andar, saltar, interagir e pausar.</dd></div>
+            <div><dt>Controles por toque</dt><dd>Arraste no cenário para olhar ao redor. Use os botões na tela para andar, pular, interagir e pausar.</dd></div>
         </dl>
-        <p class="field-tip">Explora planícies, deserto com cactos, tundra nevada e montanhas rochosas. Tem cuidado com o fusível dos creepers!</p>
+        <p class="field-tip">Explore planícies, desertos com cactos, tundras nevadas e montanhas rochosas. Cuidado com a explosão dos creepers!</p>
         <button type="button" id="btn-close-help" class="field-button field-primary" autofocus>Entendido</button>
     </dialog>
 
@@ -288,20 +288,20 @@
             <button type="button" id="btn-resume" class="field-button field-primary">Continuar jogo</button>
             <button type="button" id="btn-pause-achv" class="field-button">Ver conquistas</button>
             <button type="button" id="btn-toggle-time" class="field-button">Alternar dia / noite</button>
-            <button type="button" id="btn-spawn-creeper" class="field-button">Invocar creeper e zombie perto</button>
+            <button type="button" id="btn-spawn-creeper" class="field-button">Invocar um creeper e um zumbi por perto</button>
             <button type="button" id="btn-main-menu" class="field-button">Sair para o menu principal</button>
         </div>
     </section>
 
     <div id="death-screen" class="menu-overlay">
         <div class="field-panel">
-            <h2>Morrestes!</h2>
-            <p>Os monstros ou alturas levaram a melhor.</p>
+            <h2>Você morreu!</h2>
+            <p>Os monstros ou uma queda levaram a melhor.</p>
             <button type="button" id="btn-respawn" class="field-button field-primary">Renascer no forte inicial</button>
         </div>
     </div>
 
-    <button type="button" id="pointer-lock-banner">Ativar o rato para controlar a câmara</button>
+    <button type="button" id="pointer-lock-banner">Ativar o mouse para controlar a câmera</button>
 
     <div id="hud">
         <div id="vignette"></div>
@@ -324,7 +324,7 @@
                 <span id="tut-step-badge">Passo 1/5</span>
             </div>
             <div class="tut-step-text" id="tut-text">
-                Olha para o <b>Baú Inicial</b> à tua frente no forte. Recolhe os teus mantimentos com o <b>botão direito</b> do rato ou com <b>Usar / Colocar</b> no toque.
+                Olhe para o <b>baú inicial</b> à sua frente no forte. Pegue os suprimentos com o <b>botão direito</b> do mouse ou com <b>Usar / Colocar</b> na tela.
             </div>
             <div class="tut-progress"><div id="tut-progress-bar"></div></div>
         </div>
@@ -361,7 +361,7 @@
         <div class="achiev-logo"></div>
         <div class="achiev-texts">
             <div class="achiev-t1">Conquista Desbloqueada</div>
-            <div class="achiev-t2" id="achiev-name">10G - Getting Wood</div>
+            <div class="achiev-t2" id="achiev-name">15G - Coletando madeira</div>
         </div>
     </div>
 
@@ -379,14 +379,14 @@
                         <button type="button" id="ui-btn-craft" class="btn-craft">FABRICAR (A)</button>
                     </div>
                     <div class="xb-panel-right">
-                        <div class="xb-panel-title inventory-title">Inventário do Jogador (Clica para equipar na Hotbar)</div>
+                        <div class="xb-panel-title inventory-title">Inventário (clique para equipar na barra de atalhos)</div>
                         <div class="inv-grid-wrapper" id="ui-inv-main"></div>
                         <div class="inv-grid-wrapper hotbar" id="ui-inv-hotbar"></div>
                     </div>
                 </div>
             </div>
             <div class="xb-footer">
-                <p>Dica: extrai troncos para fazer tábuas, bancada e ferramentas.</p>
+                <p>Dica: extraia troncos para fazer tábuas, bancadas e ferramentas.</p>
                 <button type="button" id="btn-close-inv" class="field-button">Sair (E / Esc)</button>
             </div>
         </div>
@@ -430,21 +430,21 @@
             "Edição Clássica Xbox 360!",
             "Agora com Creepers!",
             "Cuidado com o Ssssss!",
-            "Abre o Baú Inicial!",
+            "Abra o baú inicial!",
             "4 Biomas para Explorar!",
             "100G em Conquistas!",
             "Texturas 16x16 Melhoradas!"
         ];
 
         const ACHIEVEMENTS_LIST = [
-            { id: 'Taking Inventory', title: 'Taking Inventory', desc: 'Abre o teu inventário ou menu de criação com [E].', score: 10, unlocked: false },
-            { id: 'Chest Hunter', title: 'Chest Hunter', desc: 'Abre ou recolhe o Baú Inicial no forte.', score: 10, unlocked: false },
-            { id: 'Getting Wood', title: 'Getting Wood', desc: 'Extrai um bloco de tronco de uma árvore.', score: 15, unlocked: false },
-            { id: 'Benchmarking', title: 'Benchmarking', desc: 'Fabrica uma Bancada de Trabalho.', score: 15, unlocked: false },
-            { id: 'Time to Strike', title: 'Time to Strike!', desc: 'Fabrica uma Picareta, Machado ou Espada.', score: 15, unlocked: false },
-            { id: 'Getting an Upgrade', title: 'Getting an Upgrade', desc: 'Fabrica uma Picareta ou Espada de Pedra.', score: 15, unlocked: false },
-            { id: 'Monster Hunter', title: 'Monster Hunter', desc: 'Ataca e derrota um Zombie ou Creeper.', score: 10, unlocked: false },
-            { id: 'Adventurer', title: 'Adventurer', desc: 'Descobre pelo menos 3 biomas diferentes.', score: 10, unlocked: false }
+            { id: 'Taking Inventory', title: 'Abrindo o inventário', desc: 'Abra o inventário ou o menu de fabricação com [E].', score: 10, unlocked: false },
+            { id: 'Chest Hunter', title: 'Caça ao baú', desc: 'Abra ou recolha o baú inicial no forte.', score: 10, unlocked: false },
+            { id: 'Getting Wood', title: 'Coletando madeira', desc: 'Extraia um bloco do tronco de uma árvore.', score: 15, unlocked: false },
+            { id: 'Benchmarking', title: 'Bancada pronta', desc: 'Fabrique uma bancada de trabalho.', score: 15, unlocked: false },
+            { id: 'Time to Strike', title: 'Hora de atacar!', desc: 'Fabrique uma picareta, um machado ou uma espada.', score: 15, unlocked: false },
+            { id: 'Getting an Upgrade', title: 'Ferramentas melhores', desc: 'Fabrique uma picareta ou uma espada de pedra.', score: 15, unlocked: false },
+            { id: 'Monster Hunter', title: 'Caçador de monstros', desc: 'Derrote um zumbi ou um creeper.', score: 10, unlocked: false },
+            { id: 'Adventurer', title: 'Aventureiro', desc: 'Descubra pelo menos três biomas diferentes.', score: 10, unlocked: false }
         ];
 
         class XboxAchv {
@@ -483,7 +483,7 @@
                     row.className = a.unlocked ? 'achievement unlocked' : 'achievement';
                     row.innerHTML = `
                         <span class="achievement-icon" aria-label="${a.unlocked ? 'Desbloqueada' : 'Bloqueada'}" role="img">${a.unlocked ? '✓' : '◇'}</span>
-                        <div><strong lang="en">${a.title}</strong><p>${a.desc}</p></div>
+                        <div><strong>${a.title}</strong><p>${a.desc}</p></div>
                         <span class="achievement-score">${a.score}G</span>
                     `;
                     cont.appendChild(row);
@@ -497,11 +497,11 @@
                 this.steps = [
                     "",
                     "",
-                    "Boa! Sai do forte, aproxima-te de uma <b>Árvore</b> e mantém o <b>botão esquerdo</b> ou <b>Extrair / Atacar</b> premido no tronco.",
-                    "Madeira recolhida! Abre o menu com <b>[E]</b> ou <b>Fabricação</b> e fabrica <b>Tábuas de Carvalho</b>.",
-                    "No menu <b>Fabricação</b>, faz uma <b>Bancada de Trabalho</b> para desbloquear o teu acampamento!",
-                    "Na 2.ª aba (Ferramentas), fabrica uma <b>Picareta</b>, <b>Machado</b> ou <b>Espada</b>.",
-                    "Tutorial Concluído! Explora os <b>4 Biomas</b> (Floresta, Deserto, Neve e Montanhas) e sobrevive aos <b>Zombies e Creepers</b>!"
+                    "Boa! Saia do forte, chegue perto de uma <b>árvore</b> e segure o <b>botão esquerdo</b> ou <b>Extrair / Atacar</b> enquanto aponta para o tronco.",
+                    "Madeira coletada! Abra o menu com <b>[E]</b> ou <b>Fabricação</b> e fabrique <b>tábuas de carvalho</b>.",
+                    "No menu <b>Fabricação</b>, faça uma <b>bancada de trabalho</b> para desbloquear seu acampamento!",
+                    "Na segunda aba (Ferramentas), fabrique uma <b>picareta</b>, um <b>machado</b> ou uma <b>espada</b>.",
+                    "Tutorial concluído! Explore os <b>quatro biomas</b> (floresta, deserto, neve e montanhas) e sobreviva aos <b>zumbis e creepers</b>!"
                 ];
             }
             completeStep(targetStep) {
@@ -710,7 +710,7 @@
 
         const BLOCK_PROPS = {
             [BLOCKS.AIR]:           { solid: false, trans: true,  liquid: false, hardness: 0, name: "Ar" },
-            [BLOCKS.GRASS]:         { solid: true,  trans: false, liquid: false, hardness: 0.6, name: "Bloco de Erva", sound: 'grass' },
+            [BLOCKS.GRASS]:         { solid: true,  trans: false, liquid: false, hardness: 0.6, name: "Bloco de Grama", sound: 'grass' },
             [BLOCKS.DIRT]:          { solid: true,  trans: false, liquid: false, hardness: 0.5, name: "Terra", sound: 'dirt' },
             [BLOCKS.STONE]:         { solid: true,  trans: false, liquid: false, hardness: 2.2, name: "Pedra", sound: 'stone', tool: 'pickaxe' },
             [BLOCKS.COBBLESTONE]:   { solid: true,  trans: false, liquid: false, hardness: 2.2, name: "Pedregulho", sound: 'stone', tool: 'pickaxe' },
@@ -731,7 +731,7 @@
             [BLOCKS.CACTUS]:        { solid: true,  trans: false, liquid: false, hardness: 0.4, name: "Cacto do Deserto", sound: 'wood' },
             [BLOCKS.BOOKSHELF]:     { solid: true,  trans: false, liquid: false, hardness: 1.5, name: "Estante de Livros", sound: 'wood', tool: 'axe' },
             [BLOCKS.CRAFTING_TABLE]:{ solid: true,  trans: false, liquid: false, hardness: 1.5, name: "Bancada de Trabalho", sound: 'wood', tool: 'axe' },
-            [BLOCKS.RED_FLOWER]:    { solid: false, trans: true,  liquid: false, hardness: 0.05, name: "Papoila Vermelha", sound: 'grass', isFlora: true },
+            [BLOCKS.RED_FLOWER]:    { solid: false, trans: true,  liquid: false, hardness: 0.05, name: "Papoula Vermelha", sound: 'grass', isFlora: true },
             [BLOCKS.YELLOW_FLOWER]: { solid: false, trans: true,  liquid: false, hardness: 0.05, name: "Dente-de-Leão", sound: 'grass', isFlora: true },
             [BLOCKS.TORCH]:         { solid: false, trans: true,  liquid: false, hardness: 0.05, name: "Tocha", sound: 'wood', isFlora: true, light: true },
             [BLOCKS.CHEST]:         { solid: true,  trans: false, liquid: false, hardness: 1.5, name: "Baú Inicial", sound: 'wood', tool: 'axe' },
@@ -2156,7 +2156,7 @@
                         this.giveItem(BLOCKS.APPLE, 3);
                         this.giveItem(BLOCKS.COBBLESTONE, 8);
                         this.giveItem(BLOCKS.COAL_ORE, 4);
-                        showToast("📦 Baú Inicial aberto! Recebeste Madeira, Maçãs, Pedra e Carvão!");
+                        showToast("📦 Baú inicial aberto! Você recebeu madeira, maçãs, pedra e carvão!");
                     } else {
                         showToast("📦 O Baú Inicial já foi saqueado.");
                     }
@@ -2653,14 +2653,14 @@
             }
 
             async initWorld() {
-                updateLoading(25, "A Construir Texturas 16x16 Xbox 360...");
+                updateLoading(25, "Preparando as texturas de 16 × 16…");
                 await new Promise(r => setTimeout(r, 80));
 
-                updateLoading(55, "A Gerar Forte Inicial & Biomas...");
+                updateLoading(55, "Gerando o forte inicial e os biomas…");
                 this.world.updateAround(8, 8);
                 await new Promise(r => setTimeout(r, 120));
 
-                updateLoading(85, "A Invocar Criaturas & Mobs...");
+                updateLoading(85, "Povoando o mundo com criaturas…");
                 this.mobs.spawnInitial();
 
                 updateLoading(100, "Pronto!");
@@ -2751,7 +2751,7 @@
                     let pz = Math.floor(this.player.pos.z - 6);
                     this.mobs.spawnNear(px, pz, 'creeper');
                     this.mobs.spawnNear(px - 3, pz, 'zombie');
-                    showToast("💥 Creeper e Zombie invocados!");
+                    showToast("💥 Creeper e zumbi invocados!");
                     this.setPaused(false);
                 };
                 document.getElementById('btn-main-menu').onclick = () => {
@@ -2954,7 +2954,7 @@
             try {
                 THREE = await import('three');
             } catch {
-                showStartupError('A biblioteca 3D não foi carregada. Verifica a ligação e volta a carregar a página.');
+                showStartupError('Não foi possível carregar a biblioteca 3D. Verifique a conexão e recarregue a página.');
                 return;
             }
 
@@ -2962,7 +2962,7 @@
                 window.App = new GameEngine();
                 await window.App.initWorld();
             } catch (error) {
-                showStartupError('Confirma que o navegador suporta WebGL e volta a carregar a página.');
+                showStartupError('Verifique se o navegador oferece suporte a WebGL e recarregue a página.');
                 console.error(error);
                 return;
             }
