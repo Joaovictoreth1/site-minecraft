@@ -2081,7 +2081,7 @@
                     setTimeout(() => flash.style.opacity = '0', 180);
                 }
                 if(this.hp <= 0) {
-                    document.exitPointerLock();
+                    document.exitPointerLock?.();
                     document.getElementById('death-screen').style.display = 'flex';
                     this.e.syncGameControls();
                     document.getElementById('btn-respawn').focus();
@@ -2444,7 +2444,7 @@
                 this.e.syncGameControls();
                 if(this.open) {
                     XboxAchv.unlock('Taking Inventory');
-                    document.exitPointerLock();
+                    document.exitPointerLock?.();
                     this.el.style.display = 'flex';
                     this.render();
                     document.getElementById('btn-close-inv').focus();
@@ -2705,7 +2705,7 @@
                 this.syncGameControls();
                 const pm = document.getElementById('pause-menu');
                 if(state) {
-                    document.exitPointerLock();
+                    document.exitPointerLock?.();
                     pm.style.display = 'flex';
                     document.getElementById('btn-resume').focus();
                 } else {
