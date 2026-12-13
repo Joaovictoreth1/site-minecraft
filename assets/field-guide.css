@@ -91,7 +91,7 @@ kbd { font: inherit; color: var(--sand); }
 .touch-btn[data-key="KeyA"] { top: 45px; left: 0; }
 .touch-btn[data-key="KeyD"] { top: 45px; right: 0; }
 .touch-btn[data-key="Space"] { top: 45px; left: 45px; }
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 820px) {
     #mobile-controls:not([inert]) { display: block; }
 }
 @media (max-width: 48rem) {
