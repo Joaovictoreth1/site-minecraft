@@ -422,15 +422,6 @@
                 max-height: calc(100vh - 20px) !important;
                 padding: 12px;
             }
-            #settings-modal .settings-row {
-                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 72px;
-                gap: 8px;
-                padding: 4px 0;
-                font-size: 0.9rem;
-            }
-            #settings-modal .settings-row.settings-select-row {
-                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-            }
             #settings-modal .xb-btn {
                 margin-bottom: 0 !important;
                 padding: 6px 18px !important;
@@ -896,7 +887,7 @@
 
     <dialog id="settings-modal" class="cinema-dialog" aria-labelledby="settings-title">
         <div class="xb-panel-box settings-panel">
-            <h2 id="settings-title" class="font-black text-xl text-zinc-900 border-b-2 border-zinc-600 pb-2 mb-3">Configurações</h2>
+            <h2 id="settings-title" tabindex="-1" class="font-black text-xl text-zinc-900 border-b-2 border-zinc-600 pb-2 mb-3">Configurações</h2>
             <label class="settings-row"><span>Distância de renderização</span><input id="setting-render-distance" type="range" min="2" max="6" step="1"><span id="setting-render-distance-value" class="settings-value"></span></label>
             <label class="settings-row"><span>Campo de visão</span><input id="setting-fov" type="range" min="60" max="100" step="1"><span id="setting-fov-value" class="settings-value"></span></label>
             <label class="settings-row"><span>Sensibilidade</span><input id="setting-sensitivity" type="range" min="0.5" max="2" step="0.1"><span id="setting-sensitivity-value" class="settings-value"></span></label>

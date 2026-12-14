@@ -174,6 +174,8 @@ body:has(#main-menu:not([style*="none"])), body:has(dialog[open]), body:has(#pau
     text-shadow: none;
 }
 .cinema-dialog .settings-panel { max-height: none; }
+.cinema-dialog .settings-row { grid-template-columns: minmax(min-content, 1fr) minmax(0, 1.5fr) auto; }
+.cinema-dialog .settings-select-row { grid-template-columns: minmax(min-content, 1fr) minmax(0, 1.5fr); }
 .cinema-dialog .settings-row input, .cinema-dialog .settings-row select { min-width: 0; }
 .cinema-dialog .settings-row select { background: var(--panel); color: var(--paper); }
 .cinema-dialog #modal-gamerscore { background: var(--sun); border-color: var(--sun); color: #22190d; }
@@ -210,6 +212,15 @@ body:has(#main-menu:not([style*="none"])), body:has(dialog[open]), body:has(#pau
 .guide-chapter dt { color: var(--sun); font-weight: 700; }
 .guide-chapter kbd { padding: .1em .32em; border: 1px solid var(--line); border-radius: .2rem; }
 .touch-btn, .touch-act-btn { touch-action: none; }
+#ui-crafting :is(.xb-panel-title, .btn-craft, .xb-footer div:not(.xb-btn-icon)) { font-size: 1rem !important; }
+#ui-crafting .xb-footer > .flex { flex-wrap: wrap; }
+#ui-crafting .xb-btn-icon { flex-shrink: 0; }
+
+@media (max-width: 36em) {
+    #settings-modal .settings-row { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+    #settings-modal .settings-row span:empty { display: none; }
+    #settings-modal .settings-row :is(input[type="checkbox"], .settings-value) { justify-self: start; }
+}
 
 @media (max-width: 680px) {
     .cinema-grid { grid-template-columns: minmax(0, 1fr); }
@@ -219,6 +230,9 @@ body:has(#main-menu:not([style*="none"])), body:has(dialog[open]), body:has(#pau
 }
 @media (max-width: 400px) {
     .cinema-actions { grid-template-columns: minmax(0, 1fr); }
-    .cinema-dialog .settings-row { grid-template-columns: minmax(0, 1fr) minmax(4rem, 1fr) auto; gap: .35rem; }
-    .cinema-dialog .settings-select-row { grid-template-columns: 1fr 1fr; }
+    #pause-menu { padding-inline: 12px; }
+    .cinema-pause { padding-inline: 12px; }
+    .cinema-button { padding-inline: 12px; }
+    #settings-modal .settings-panel { padding-inline: 12px; }
+    #settings-title { font-size: min(1.6rem, 9vw); }
 }

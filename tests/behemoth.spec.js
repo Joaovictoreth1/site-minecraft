@@ -57,6 +57,62 @@ test('an unavailable engine leaves the menu and guide usable', async ({ page }) 
     await expect(page.getByRole('heading', { name: 'Guia de campo.' })).toBeVisible();
 });
 
+test('keeps game panels readable at 360 px with 200% document text', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 844 });
+    await page.addInitScript(() => localStorage.setItem('behemoth.settings', JSON.stringify({ shaders: 'off', renderDistance: 2 })));
+    await page.goto(menu);
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await page.evaluate(() => document.fonts.ready);
+
+    async function checkPanel(selector, textSelector) {
+        const panel = page.locator(selector);
+        await expect(panel).toBeVisible();
+        const issues = await panel.evaluate((element, labels) => {
+            const issues = [];
+            const bounds = element.getBoundingClientRect();
+            if (element.scrollWidth > element.clientWidth) issues.push('horizontal overflow');
+            for (const label of element.querySelectorAll(labels)) {
+                if (!label.getClientRects().length) continue;
+                const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+                for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                    for (const word of node.textContent.matchAll(/\S+/g)) {
+                        const range = new Range();
+                        range.setStart(node, word.index);
+                        range.setEnd(node, word.index + word[0].length);
+                        const rects = range.getClientRects();
+                        if (rects.length !== 1 || rects[0].left < Math.max(0, bounds.left) - 1 ||
+                            rects[0].right > Math.min(innerWidth, bounds.right) + 1) issues.push(word[0]);
+                    }
+                }
+            }
+            for (const row of element.querySelectorAll('.settings-row')) {
+                const label = row.firstElementChild.getBoundingClientRect();
+                const control = row.querySelector('input, select').getBoundingClientRect();
+                const value = row.querySelector('.settings-value')?.getBoundingClientRect();
+                if (label.bottom > control.top || (value && control.bottom > value.top) ||
+                    control.left < bounds.left || control.right > bounds.right) issues.push(row.textContent.trim());
+            }
+            return issues;
+        }, textSelector);
+        expect(issues, selector).toEqual([]);
+    }
+
+    await checkPanel('#main-menu', 'h1, p, a, button, figcaption, footer');
+    await page.locator('#btn-settings-main').click();
+    await expect(page.locator('#settings-title')).toBeFocused();
+    await checkPanel('#settings-modal', 'h2, label span, button');
+    await page.keyboard.press('Escape');
+    await page.locator('#btn-start').click();
+    await page.locator('#mob-btn-pause').click();
+    await checkPanel('#pause-menu', 'h2, p, button');
+    await page.locator('#btn-settings-pause').click();
+    await checkPanel('#settings-modal', 'h2, label span, button');
+    await page.keyboard.press('Escape');
+    await page.locator('#btn-resume').click();
+    await page.locator('#mob-btn-craft').click();
+    await checkPanel('.xb-window', '.xb-panel-title, .xb-req-badge, button, .xb-footer .text-zinc-300, .xb-hint');
+});
+
 test('keeps the hotbar and pause control usable on a phone', async ({ browser }) => {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     try {

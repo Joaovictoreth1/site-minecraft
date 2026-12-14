@@ -24,7 +24,7 @@ function bindPanel(panelId, closeId, ...openIds) {
             window.App?.audio.playUI();
             opener = trigger;
             panel.showModal();
-            close.focus();
+            (panelId === 'settings-modal' ? byId('settings-title') : close).focus();
         });
     }
     close.addEventListener('click', () => panel.close());
