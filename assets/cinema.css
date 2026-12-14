@@ -233,6 +233,6 @@ body:has(#main-menu:not([style*="none"])), body:has(dialog[open]), body:has(#pau
     #pause-menu { padding-inline: 12px; }
     .cinema-pause { padding-inline: 12px; }
     .cinema-button { padding-inline: 12px; }
-    #settings-modal .settings-panel { padding-inline: 12px; }
-    #settings-title { font-size: min(1.6rem, 9vw); }
+    #settings-modal .settings-panel { padding-inline: 12px; container-type: inline-size; }
+    #settings-title { font-size: min(1.6rem, 6.25cqi); }
 }

@@ -113,6 +113,40 @@ test('keeps game panels readable at 360 px with 200% document text', async ({ pa
     await checkPanel('.xb-window', '.xb-panel-title, .xb-req-badge, button, .xb-footer .text-zinc-300, .xb-hint');
 });
 
+test('fits the settings title when each element’s computed font size is doubled', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 844 });
+    await page.goto(menu);
+    await page.locator('#btn-settings-main').click();
+    await page.evaluate(() => document.fonts.ready);
+
+    const title = page.locator('#settings-title');
+    const originalSize = await title.evaluate(element => parseFloat(getComputedStyle(element).fontSize));
+    await page.evaluate(() => {
+        const fonts = [...document.querySelectorAll('*')].map(element => [element, parseFloat(getComputedStyle(element).fontSize)]);
+        for (const [element, size] of fonts) element.style.setProperty('font-size', `${size * 2}px`, 'important');
+    });
+
+    const { fontSize, fragments, wordLeft, wordRight, contentLeft, contentRight } = await title.evaluate(element => {
+        const word = new Range();
+        word.selectNodeContents(element);
+        const rect = word.getBoundingClientRect();
+        const heading = element.getBoundingClientRect();
+        const panel = element.parentElement;
+        return {
+            fontSize: parseFloat(getComputedStyle(element).fontSize),
+            fragments: word.getClientRects().length,
+            wordLeft: rect.left,
+            wordRight: rect.right,
+            contentLeft: Math.max(0, heading.left),
+            contentRight: Math.min(innerWidth, heading.right, panel.getBoundingClientRect().left + panel.clientWidth),
+        };
+    });
+    expect(fontSize).toBeCloseTo(originalSize * 2);
+    expect(fragments).toBe(1);
+    expect(wordLeft).toBeGreaterThanOrEqual(contentLeft);
+    expect(wordRight).toBeLessThanOrEqual(contentRight);
+});
+
 test('keeps the hotbar and pause control usable on a phone', async ({ browser }) => {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     try {
