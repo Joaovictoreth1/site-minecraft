@@ -18,7 +18,7 @@ export function mountRooms(startGame) {
     }
 
     roomButton.addEventListener('click', () => {
-        if (window.App && !roomMode) {
+        if (window.App) {
             const next = new URL(gameUrl);
             next.searchParams.set('amigos', '1');
             location.assign(next);
@@ -85,5 +85,8 @@ export function mountRooms(startGame) {
         client.close();
         location.assign(gameUrl);
     });
-    if (roomMode) lobby.showModal();
+    if (roomMode) {
+        history.replaceState(history.state, '', gameUrl);
+        lobby.showModal();
+    }
 }

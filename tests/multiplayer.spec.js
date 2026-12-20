@@ -86,3 +86,45 @@ test('unavailable multiplayer leaves the solo button and menu usable', async ({ 
     await expect(page.getByRole('button', { name: 'Jogar com amigos' })).toBeFocused();
     await expect(page.getByRole('button', { name: 'Jogar tutorial e mundo' })).toBeEnabled();
 });
+
+test('creating a room after cancelling the lobby and continuing solo starts a multiplayer engine', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, viewport: { width: 920, height: 650 }, hasTouch: true });
+    try {
+        const page = await context.newPage();
+        await page.addInitScript(() => {
+            localStorage.setItem('behemoth.settings', JSON.stringify({ shaders: 'off', renderDistance: 2 }));
+        });
+        await page.goto(menu);
+        const start = page.locator('#btn-start');
+        const friends = page.getByRole('button', { name: 'Jogar com amigos' });
+        const lobby = page.getByRole('dialog', { name: 'Jogar com amigos' });
+        const playSoloAndReturn = async () => {
+            await start.click();
+            await page.locator('#mob-btn-pause').click();
+            await expect(page.locator('#btn-save-world')).toBeVisible();
+            await page.getByRole('button', { name: 'Voltar ao menu principal' }).click();
+            await expect(start).toHaveText('Continuar mundo');
+        };
+
+        await playSoloAndReturn();
+        await friends.click();
+        await expect(lobby).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(friends).toBeFocused();
+        await playSoloAndReturn();
+        const soloSave = await page.evaluate(() => localStorage.getItem('behemoth.save.v1'));
+
+        await friends.click();
+        await lobby.getByLabel('Apelido').fill('Alice');
+        await lobby.getByRole('button', { name: 'Criar sala' }).click();
+        await expect(page.locator('#hud')).toBeVisible();
+        await expect(page.locator('#room-hud-status')).toContainText(/Conectado · Sala [A-Z2-9]{6}/);
+        expect(await page.evaluate(() => Boolean(window.App?.room?.ready && window.App.roomScene))).toBe(true);
+        await page.locator('#mob-btn-pause').click();
+        await page.getByRole('button', { name: 'Voltar ao menu principal' }).click();
+        await expect(start).toHaveText('Continuar mundo');
+        expect(await page.evaluate(() => localStorage.getItem('behemoth.save.v1'))).toBe(soloSave);
+    } finally {
+        await context.close();
+    }
+});
