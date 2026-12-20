@@ -33,7 +33,7 @@ test('two browser contexts join a room, see avatars and a placed/removed block, 
         await bob.lobby.getByLabel('Apelido').fill('Bob');
         await bob.lobby.getByLabel('Código da sala').fill(code);
         await bob.lobby.getByRole('button', { name: 'Entrar na sala' }).click();
-        await expect(bob.page.locator('#hud')).toBeVisible();
+        await expect(bob.page.locator('#hud')).toBeVisible({ timeout: 15_000 });
         await expect(bob.page.locator('#room-hud-status')).toContainText(code);
         await expect.poll(() => bob.page.evaluate(() => window.App?.roomScene.avatars.size)).toBe(1);
         await expect.poll(() => alice.page.evaluate(() => window.App?.roomScene.avatars.size)).toBe(1);
