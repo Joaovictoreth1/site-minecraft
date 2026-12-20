@@ -1,0 +1,238 @@
+:root {
+    color-scheme: dark;
+    --night: #0d1513;
+    --panel: #142320;
+    --paper: #f1f3e9;
+    --muted: #bdc8bc;
+    --line: #53655a;
+    --sun: #e5ba7b;
+    --mono: ui-monospace, monospace;
+}
+
+.cinema-page, #main-menu {
+    background: radial-gradient(ellipse at 85% 8%, #293c31 0%, transparent 66%), var(--night);
+    color: var(--paper);
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+}
+.cinema-page { margin: 0; }
+.cinema-page, #main-menu, .cinema-dialog { user-select: text; -webkit-user-select: text; }
+html:has(#main-menu:not([style*="none"])), html:has(dialog[open]),
+.cinema-page *, .cinema-page *::before, .cinema-page *::after { box-sizing: border-box; }
+#main-menu {
+    display: flex;
+    justify-content: start;
+    padding: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+body:has(#main-menu:not([style*="none"])), body:has(dialog[open]), body:has(#pause-menu[style*="flex"]) {
+    touch-action: pan-y;
+}
+.cinema-shell {
+    width: min(100%, 91rem);
+    padding-inline: clamp(1rem, 5vw, 6rem);
+    margin-inline: auto;
+}
+.cinema-top, .cinema-foot, .cinema-scene figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+}
+.cinema-top {
+    padding-block: clamp(1rem, 4vh, 3rem);
+    border-bottom: 1px solid var(--line);
+}
+.cinema-top a, .guide-index a, #main-menu noscript a {
+    color: var(--paper);
+    text-decoration: underline;
+    text-underline-offset: .25em;
+}
+.cinema-grid {
+    display: grid;
+    align-items: center;
+    gap: clamp(1rem, 5vw, 6rem);
+    grid-template-columns: 1fr minmax(0, 1fr);
+    padding-block: clamp(2rem, 8vh, 8rem);
+}
+.cinema-grid > div { min-width: 0; }
+.cinema-eyebrow, .cinema-scene figcaption {
+    color: var(--sun);
+    font: 700 .78rem/1.5 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: .13em;
+    margin: 0;
+}
+.cinema-title {
+    font: 700 clamp(2.3rem, 7.7vw, 8rem)/.96 Georgia, serif;
+    letter-spacing: -.055em;
+    margin: .18em 0 .22em;
+}
+.cinema-title em { color: var(--sun); font-weight: inherit; }
+.cinema-lede {
+    max-width: 42ch;
+    margin: 0;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.65vw, 1.32rem);
+}
+.cinema-actions {
+    margin-top: 1.6rem;
+    display: grid;
+    gap: .6rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 39rem;
+}
+.cinema-button {
+    display: block;
+    min-height: 44px;
+    padding: .7rem .85rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: .3rem;
+    color: var(--paper);
+    font: 700 1rem/1.35 system-ui, sans-serif;
+    text-align: start;
+    text-decoration: none;
+}
+.cinema-button.primary {
+    background: var(--sun);
+    border-color: var(--sun);
+    color: #22190d;
+    grid-column: 1 / -1;
+}
+.cinema-button:not(.primary):hover { border-color: var(--sun); }
+.cinema-button:disabled { opacity: .65; }
+.cinema-scene {
+    margin: 0;
+    padding: clamp(.5rem, 1.5vw, 1.4rem);
+    border: 1px solid var(--line);
+    background: #121e1b;
+    border-radius: .4rem;
+    box-shadow: 0 2rem 4rem #070c0a80;
+}
+.cinema-scene img { display: block; width: 100%; height: auto; }
+.cinema-scene figcaption { padding-top: .8rem; }
+.cinema-foot {
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    padding-block: 1.25rem 2rem;
+    font-size: .9rem;
+}
+#menu-status:not(:empty) { margin-top: 1rem; color: var(--sun); }
+.cinema-page :focus-visible, #main-menu :focus-visible, #pause-menu :focus-visible, .cinema-dialog :focus-visible {
+    outline: 3px solid var(--sun);
+    outline-offset: 3px;
+}
+#pause-menu {
+    background: #0d1513d9;
+    backdrop-filter: none;
+    overflow-y: auto;
+    align-items: center;
+    justify-content: safe center;
+    padding: 1rem;
+    color: var(--paper);
+    font-family: system-ui, sans-serif;
+}
+.cinema-pause {
+    width: min(100%, 44rem);
+    padding: clamp(1rem, 5vw, 3rem);
+    border: 1px solid var(--line);
+    background: var(--night);
+    border-radius: .45rem;
+}
+.cinema-dialog {
+    width: min(calc(100% - 2rem), 43rem);
+    max-width: none;
+    max-height: calc(100% - 2rem);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: .45rem;
+    color: var(--paper);
+    font-family: system-ui, sans-serif;
+    background: var(--night);
+    overflow: auto;
+}
+.cinema-dialog::backdrop { background: #080e0de8; }
+.cinema-dialog .xb-panel-box {
+    width: 100%;
+    max-width: none;
+    background: var(--night);
+    color: var(--paper);
+    border: 0;
+    box-shadow: none;
+    padding: clamp(1rem, 4vw, 2.2rem);
+}
+.cinema-dialog h2, .cinema-dialog .settings-row, #help-modal .text-zinc-800 { color: var(--paper); }
+.cinema-dialog h2 { font: 700 clamp(1.6rem, 5vw, 3rem)/1.1 Georgia, serif; }
+.cinema-dialog .xb-btn {
+    background: var(--sun);
+    border: 1px solid var(--sun);
+    color: #22190d;
+    box-shadow: none;
+    text-shadow: none;
+}
+.cinema-dialog .settings-panel { max-height: none; }
+.cinema-dialog .settings-row { grid-template-columns: minmax(min-content, 1fr) minmax(0, 1.5fr) auto; }
+.cinema-dialog .settings-select-row { grid-template-columns: minmax(min-content, 1fr) minmax(0, 1.5fr); }
+.cinema-dialog .settings-row input, .cinema-dialog .settings-row select { min-width: 0; }
+.cinema-dialog .settings-row select { background: var(--panel); color: var(--paper); }
+.cinema-dialog #modal-gamerscore { background: var(--sun); border-color: var(--sun); color: #22190d; }
+.achievement-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .75rem;
+    padding: .8rem;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    font-family: system-ui, sans-serif;
+}
+.achievement-row.unlocked { border-color: var(--sun); }
+.achievement-row p { color: var(--muted); font-size: .9rem; }
+.achievement-score { color: var(--sun); text-align: end; font-size: .78rem; }
+#help-modal a { color: var(--sun); text-decoration: underline; }
+.guide-header { margin-block: clamp(2rem, 8vw, 5rem); }
+.guide-index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    padding-block: 1rem;
+    border-block: 1px solid var(--line);
+}
+.guide-chapter {
+    padding-block: clamp(2rem, 7vw, 5rem);
+    border-bottom: 1px solid var(--line);
+    max-width: 70ch;
+}
+.guide-chapter h2 { font: 700 clamp(1.7rem, 4vw, 3.5rem)/1.1 Georgia, serif; margin-block: .3rem 1rem; }
+.guide-chapter :is(p:not(.cinema-eyebrow), dd, li) { color: var(--muted); }
+.guide-chapter li + li, .guide-chapter dt:not(:first-child) { margin-top: .8rem; }
+.guide-chapter dd { margin: .25rem 0 0; }
+.guide-chapter dt { color: var(--sun); font-weight: 700; }
+.guide-chapter kbd { padding: .1em .32em; border: 1px solid var(--line); border-radius: .2rem; }
+.touch-btn, .touch-act-btn { touch-action: none; }
+#ui-crafting :is(.xb-panel-title, .btn-craft, .xb-footer div:not(.xb-btn-icon)) { font-size: 1rem !important; }
+#ui-crafting .xb-footer > .flex { flex-wrap: wrap; }
+#ui-crafting .xb-btn-icon { flex-shrink: 0; }
+
+@media (max-width: 36em) {
+    #settings-modal .settings-row { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+    #settings-modal .settings-row span:empty { display: none; }
+    #settings-modal .settings-row :is(input[type="checkbox"], .settings-value) { justify-self: start; }
+}
+
+@media (max-width: 680px) {
+    .cinema-grid { grid-template-columns: minmax(0, 1fr); }
+    .cinema-title { font-size: clamp(2rem, 11vw, 4.65rem); }
+    .hotbar-slot { width: min(52px, calc((100vw - 64px) / 9)); height: auto; aspect-ratio: 1; }
+    .heart, .drumstick { width: min(18px, calc((92vw - 44px) / 20)); height: auto; aspect-ratio: 1; }
+}
+@media (max-width: 400px) {
+    .cinema-actions { grid-template-columns: minmax(0, 1fr); }
+    #pause-menu { padding-inline: 12px; }
+    .cinema-pause { padding-inline: 12px; }
+    .cinema-button { padding-inline: 12px; }
+    #settings-modal .settings-panel { padding-inline: 12px; container-type: inline-size; }
+    #settings-title { font-size: min(1.6rem, 6.25cqi); }
+}
