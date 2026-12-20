@@ -2,6 +2,8 @@ import './three.min.js'
 import { XboxAchv } from './achievements.js'
 import { readWorld, saveSettings, WORLD_KEY } from './profile.js'
 import { bindHold, bindAction, touchControlsQuery } from './input.js'
+import { BLOCKS, CHUNK_HEIGHT, CHUNK_SIZE, WATER_LEVEL, STARTER_CHEST, SimpleNoise, generateTerrain, getBiome } from './terrain.js'
+import { mountRoomScene } from './room-scene.js'
 
 const THREE = globalThis.THREE;
 
@@ -821,19 +823,6 @@ class AudioManager {
     }
 }
 
-const BLOCKS = {
-    AIR: 0, GRASS: 1, DIRT: 2, STONE: 3, COBBLESTONE: 4,
-    WOOD: 5, LEAVES: 6, SAND: 7, WATER: 8, GLASS: 9,
-    PLANKS: 10, GOLD: 11, SNOW: 12, BEDROCK: 13,
-    COAL_ORE: 14, IRON_ORE: 15, DIAMOND_ORE: 16, BRICKS: 17, OBSIDIAN: 18,
-    CACTUS: 20, BOOKSHELF: 23, CRAFTING_TABLE: 24, RED_FLOWER: 25, YELLOW_FLOWER: 26,
-    TORCH: 27, CHEST: 28,
-    PICKAXE: 100, AXE: 101, SWORD: 102, STICK: 103, APPLE: 104, ROTTEN_FLESH: 105,
-    STONE_PICKAXE: 106, STONE_SWORD: 107, PORKCHOP: 108,
-    FURNACE: 29, TALL_GRASS: 30, WOOL: 31, BED: 32,
-    IRON_INGOT: 109, IRON_PICKAXE: 110, IRON_SWORD: 111
-};
-
 const BLOCK_PROPS = {
     [BLOCKS.AIR]:           { solid: false, trans: true,  liquid: false, hardness: 0, name: "Ar" },
     [BLOCKS.GRASS]:         { solid: true,  trans: false, liquid: false, hardness: 0.6, name: "Bloco de Grama", sound: 'grass' },
@@ -911,32 +900,10 @@ const RECIPES = [
     { res: BLOCKS.BOOKSHELF, count: 1, name: "Estante de Livros", cat: 'misc', req: [[BLOCKS.PLANKS, 6]], grid: [BLOCKS.PLANKS,BLOCKS.PLANKS,BLOCKS.PLANKS, 0,0,0, BLOCKS.PLANKS,BLOCKS.PLANKS,BLOCKS.PLANKS] }
 ];
 
-let CONFIG = { CHUNK_SIZE: 16, CHUNK_HEIGHT: 64, WATER_LEVEL: 20, RENDER_DISTANCE: 3, UNLOAD_DISTANCE: 5, FOV: 78 };
+let CONFIG = { CHUNK_SIZE, CHUNK_HEIGHT, WATER_LEVEL, RENDER_DISTANCE: 3, UNLOAD_DISTANCE: 5, FOV: 78 };
 const DAY_SECONDS = 600;
-const STARTER_CHEST = { x: 8, y: 23, z: 5 };
 const STARTER_LOOT = [[BLOCKS.WOOD, 4], [BLOCKS.APPLE, 3], [BLOCKS.COBBLESTONE, 8], [BLOCKS.COAL_ORE, 4]];
 const STARTER_LOOT_COUNT = STARTER_LOOT.reduce((sum, [, count]) => sum + count, 0);
-
-class SimpleNoise {
-    constructor(seedOffset = 0) {
-        this.p = new Uint8Array(256);
-        for(let i=0;i<256;i++) this.p[i] = (i * 131 + seedOffset * 17 + 73) & 255;
-    }
-    fade(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
-    lerp(t, a, b) { return a + t * (b - a); }
-    grad(h, x, z) { let h0 = (h || 0) & 3; let u = h0<2?x:z, v = h0<2?z:x; return ((h0&1)===0?u:-u) + ((h0&2)===0?v:-v); }
-    noise(x, z) {
-        let X = Math.floor(x)&255, Z = Math.floor(z)&255; x -= Math.floor(x); z -= Math.floor(z);
-        let u = this.fade(x), w = this.fade(z);
-        let A = (this.p[X]+Z)&255, AA = this.p[A&255], AB = this.p[(A+1)&255];
-        let B = (this.p[(X+1)&255]+Z)&255, BA = this.p[B&255], BB = this.p[(B+1)&255];
-        return this.lerp(w, this.lerp(u, this.grad(AA,x,z), this.grad(BA,x-1,z)), this.lerp(u, this.grad(AB,x,z-1), this.grad(BB,x-1,z-1)));
-    }
-    fBm(x, z, oct=3, sc=0.03) { let t=0, a=1, f=sc, m=0; for(let i=0;i<oct;i++){ t+=this.noise(x*f,z*f)*a; m+=a; a*=0.5; f*=2; } return t/m; }
-}
-const bGen = new SimpleNoise(12);
-const nGen = new SimpleNoise(99);
-const tempGen = new SimpleNoise(245);
 
 class AtlasGen {
     constructor() {
@@ -1844,11 +1811,13 @@ class Creeper {
         this.e.audio.playExplosion();
         this.e.particles.spawn(this.pos, BLOCKS.GRASS, 24);
         let cx = Math.floor(this.pos.x), cy = Math.floor(this.pos.y), cz = Math.floor(this.pos.z);
-        for(let dx=-2; dx<=2; dx++) for(let dy=-2; dy<=2; dy++) for(let dz=-2; dz<=2; dz++) {
-            if(dx*dx + dy*dy + dz*dz <= 5) {
-                let id = this.e.world.getG(cx+dx, cy+dy, cz+dz);
-                if(id !== BLOCKS.AIR && id !== BLOCKS.BEDROCK && id !== BLOCKS.WATER) {
-                    this.e.world.setG(cx+dx, cy+dy, cz+dz, BLOCKS.AIR);
+        if(!this.e.room) {
+            for(let dx=-2; dx<=2; dx++) for(let dy=-2; dy<=2; dy++) for(let dz=-2; dz<=2; dz++) {
+                if(dx*dx + dy*dy + dz*dz <= 5) {
+                    let id = this.e.world.getG(cx+dx, cy+dy, cz+dz);
+                    if(id !== BLOCKS.AIR && id !== BLOCKS.BEDROCK && id !== BLOCKS.WATER) {
+                        this.e.world.setG(cx+dx, cy+dy, cz+dz, BLOCKS.AIR);
+                    }
                 }
             }
         }
@@ -2132,117 +2101,10 @@ class VoxelWorld {
 
     key(cx, cz) { return `${cx},${cz}`; }
 
-    getBiome(wx, wz) {
-        if(wx >= -2 && wx <= 18 && wz >= -2 && wz <= 18) return 'plains';
-        let temp = tempGen.fBm(wx, wz, 2, 0.015);
-        let heightMod = bGen.fBm(wx, wz, 3, 0.02);
-        if(temp > 0.22) return 'desert';
-        if(temp < -0.22) return 'snow';
-        if(heightMod > 0.25) return 'mountains';
-        return 'plains';
-    }
-
-    getTerrainHeight(wx, wz, biome) {
-        let n = nGen.fBm(wx, wz, 3, 0.025);
-        let base = 22 + Math.floor(n * 9);
-        if(biome === 'mountains') base += Math.floor(Math.max(0, bGen.fBm(wx, wz, 2, 0.03)) * 18);
-        if(biome === 'desert') base = 21 + Math.floor(n * 4);
-        // Aplanar zona do Forte Inicial (0..16, 0..16)
-        if(wx >= -2 && wx <= 18 && wz >= -2 && wz <= 18) return 22;
-        return Math.max(6, Math.min(CONFIG.CHUNK_HEIGHT - 10, base));
-    }
+    getBiome(wx, wz) { return getBiome(wx, wz); }
 
     generateChunk(cx, cz) {
-        const S = CONFIG.CHUNK_SIZE, H = CONFIG.CHUNK_HEIGHT;
-        const data = new Uint8Array(S * H * S);
-        const idx = (x, y, z) => x + z * S + y * S * S;
-
-        for(let x = 0; x < S; x++) {
-            for(let z = 0; z < S; z++) {
-                let wx = cx * S + x, wz = cz * S + z;
-                let biome = this.getBiome(wx, wz);
-                let h = this.getTerrainHeight(wx, wz, biome);
-
-                for(let y = 0; y < H; y++) {
-                    if(y === 0) {
-                        data[idx(x, y, z)] = BLOCKS.BEDROCK;
-                    } else if(y < h - 3) {
-                        let r = Math.abs(Math.sin(wx * 12.9898 + y * 78.233 + wz * 37.719));
-                        if(y < 10 && r > 0.985) data[idx(x, y, z)] = BLOCKS.DIAMOND_ORE;
-                        else if(y < 16 && r > 0.97) data[idx(x, y, z)] = BLOCKS.GOLD;
-                        else if(y < 22 && r > 0.95) data[idx(x, y, z)] = BLOCKS.IRON_ORE;
-                        else if(r > 0.93) data[idx(x, y, z)] = BLOCKS.COAL_ORE;
-                        else data[idx(x, y, z)] = BLOCKS.STONE;
-                    } else if(y < h) {
-                        data[idx(x, y, z)] = biome === 'desert' ? BLOCKS.SAND : BLOCKS.DIRT;
-                    } else if(y === h) {
-                        if(h < CONFIG.WATER_LEVEL) data[idx(x, y, z)] = BLOCKS.SAND;
-                        else if(biome === 'desert') data[idx(x, y, z)] = BLOCKS.SAND;
-                        else if(biome === 'snow') data[idx(x, y, z)] = BLOCKS.SNOW;
-                        else if(biome === 'mountains' && h > 31) data[idx(x, y, z)] = BLOCKS.STONE;
-                        else data[idx(x, y, z)] = BLOCKS.GRASS;
-                    } else if(y <= CONFIG.WATER_LEVEL) {
-                        data[idx(x, y, z)] = BLOCKS.WATER;
-                    }
-                }
-
-                // Vegetação procedural fora do forte
-                let inFort = (wx >= 1 && wx <= 15 && wz >= 1 && wz <= 15);
-                if(!inFort && h > CONFIG.WATER_LEVEL && h < H - 8) {
-                    let hash = Math.abs(Math.sin(wx * 19.19 + wz * 73.13));
-                    if(biome === 'plains' || biome === 'snow') {
-                        if(hash > 0.985 && x >= 2 && x <= S - 3 && z >= 2 && z <= S - 3) {
-                            // Árvore
-                            let th = 4 + (Math.floor(hash * 100) % 2);
-                            for(let ty = 1; ty <= th; ty++) data[idx(x, h + ty, z)] = BLOCKS.WOOD;
-                            for(let lx = -2; lx <= 2; lx++) for(let lz = -2; lz <= 2; lz++) for(let ly = th - 1; ly <= th + 1; ly++) {
-                                if(Math.abs(lx) + Math.abs(lz) + Math.abs(ly - th) <= 3 && data[idx(x + lx, h + ly, z + lz)] === 0) {
-                                    data[idx(x + lx, h + ly, z + lz)] = BLOCKS.LEAVES;
-                                }
-                            }
-                        } else if(biome === 'plains' && hash > 0.94 && hash < 0.96) {
-                            data[idx(x, h + 1, z)] = hash > 0.95 ? BLOCKS.RED_FLOWER : BLOCKS.YELLOW_FLOWER;
-                        }
-                    } else if(biome === 'desert' && hash > 0.988) {
-                        data[idx(x, h + 1, z)] = BLOCKS.CACTUS;
-                        data[idx(x, h + 2, z)] = BLOCKS.CACTUS;
-                    }
-                }
-                let tallGrassHash = Math.sin(wx * 127.1 + wz * 311.7) * 43758.5453;
-                tallGrassHash -= Math.floor(tallGrassHash);
-                const insideTallGrassFort = wx >= -2 && wx <= 18 && wz >= -2 && wz <= 18;
-                if(biome === 'plains' && data[idx(x, h, z)] === BLOCKS.GRASS &&
-                   h > CONFIG.WATER_LEVEL && h < H - 8 && !insideTallGrassFort &&
-                   data[idx(x, h + 1, z)] === BLOCKS.AIR && tallGrassHash < 0.12) {
-                    data[idx(x, h + 1, z)] = BLOCKS.TALL_GRASS;
-                }
-            }
-        }
-
-        // Construir Forte Clássico Tutorial Xbox 360 no chunk (0, 0)
-        if(cx === 0 && cz === 0) {
-            const baseH = 22;
-            for(let fx = 3; fx <= 13; fx++) {
-                for(let fz = 3; fz <= 13; fz++) {
-                    data[idx(fx, baseH, fz)] = BLOCKS.COBBLESTONE;
-                    if(fx === 3 || fx === 13 || fz === 3 || fz === 13) {
-                        // Entrada aberta no lado sul (z=13, x=8)
-                        if(!(fz === 13 && (fx === 7 || fx === 8 || fx === 9))) {
-                            data[idx(fx, baseH + 1, fz)] = BLOCKS.PLANKS;
-                            if((fx + fz) % 2 === 0) data[idx(fx, baseH + 2, fz)] = BLOCKS.COBBLESTONE;
-                        }
-                    }
-                }
-            }
-            // Baú Inicial, Bancada de Trabalho e Tochas no Forte
-            data[idx(STARTER_CHEST.x, STARTER_CHEST.y, STARTER_CHEST.z)] = BLOCKS.CHEST;
-            data[idx(6, baseH + 1, 5)] = BLOCKS.CRAFTING_TABLE;
-            data[idx(10, baseH + 1, 5)] = BLOCKS.BOOKSHELF;
-            data[idx(4, baseH + 2, 4)] = BLOCKS.TORCH;
-            data[idx(12, baseH + 2, 4)] = BLOCKS.TORCH;
-            data[idx(6, baseH + 2, 13)] = BLOCKS.TORCH;
-            data[idx(10, baseH + 2, 13)] = BLOCKS.TORCH;
-        }
+        const data = generateTerrain(cx, cz);
 
         const key = this.key(cx, cz);
         for(const [index, id] of this.edits.get(key) ?? []) data[index] = id;
@@ -2263,7 +2125,7 @@ class VoxelWorld {
         return chunk[lx + lz * S + wy * S * S];
     }
 
-    setG(wx, wy, wz, id) {
+    setG(wx, wy, wz, id, fromRoom = false, reverted = false) {
         if(wy < 1 || wy >= CONFIG.CHUNK_HEIGHT) return false;
         const S = CONFIG.CHUNK_SIZE;
         const cx = Math.floor(wx / S), cz = Math.floor(wz / S);
@@ -2276,14 +2138,20 @@ class VoxelWorld {
         this.surfaceHeightCache.delete(`${wx},${wz}`);
         this.surfaceCacheVersion++;
         chunk[index] = id;
-        if(previous === BLOCKS.CHEST && this.isStarterChest(wx, wy, wz) && this.starterLoot.size) {
+        if(!fromRoom && previous === BLOCKS.CHEST && this.isStarterChest(wx, wy, wz) && this.starterLoot.size) {
             const pos = new THREE.Vector3(wx, wy, wz);
             for(const [itemId, count] of this.starterLoot) this.e.drops.spawn(pos, itemId, true, count, true);
             this.starterLoot.clear();
         }
 
-        if(!this.edits.has(key)) this.edits.set(key, new Map());
-        this.edits.get(key).set(index, id);
+        if(reverted) {
+            const edits = this.edits.get(key);
+            edits?.delete(index);
+            if(!edits?.size) this.edits.delete(key);
+        } else {
+            if(!this.edits.has(key)) this.edits.set(key, new Map());
+            this.edits.get(key).set(index, id);
+        }
         this.markDirty(cx, cz);
         if(lx === 0) this.markDirty(cx - 1, cz);
         if(lx === S - 1) this.markDirty(cx + 1, cz);
@@ -3062,9 +2930,15 @@ class Player {
             const pMinZ = this.pos.z - this.w, pMaxZ = this.pos.z + this.w;
 
             const overlaps = (x + 1 > pMinX && x < pMaxX && y + 1 > pMinY && y < pMaxY && z + 1 > pMinZ && z < pMaxZ);
-            if((!overlaps || !BLOCK_PROPS[held.id].solid) && this.e.world.setG(x, y, z, held.id)) {
-                this.e.audio.playPlace(BLOCK_PROPS[held.id].sound || 'dirt');
-                this.consumeHeldItem();
+            if(!overlaps || !BLOCK_PROPS[held.id].solid) {
+                if (this.e.room?.pending.size) return;
+                this.e.editBlock(x, y, z, held.id, () => {
+                    this.e.audio.playPlace(BLOCK_PROPS[held.id].sound || 'dirt');
+                    let slot = this.inv.indexOf(held);
+                    if (slot === -1) slot = this.inv.findIndex(item => item?.id === held.id);
+                    if (slot !== -1 && --this.inv[slot].count === 0) this.inv[slot] = null;
+                    this.renderHotbar();
+                });
             }
         }
     }
@@ -3273,18 +3147,19 @@ class Player {
                 }
 
                 if(this.mining.progress >= 1.0) {
-                    this.e.audio.playDig(prop.sound || 'dirt');
-                    this.e.particles.spawn(new THREE.Vector3(hit.x, hit.y, hit.z), hit.id, 10);
-                    this.e.drops.spawn(new THREE.Vector3(hit.x, hit.y, hit.z), hit.id, false);
-                    this.e.world.setG(hit.x, hit.y, hit.z, BLOCKS.AIR);
-
-                    if(hit.id === BLOCKS.WOOD) {
-                        XboxAchv.unlock('Getting Wood');
-                        this.e.tutorial.completeStep(2);
-                    } else if(hit.id === BLOCKS.CHEST && this.e.world.isStarterChest(hit.x, hit.y, hit.z)) {
-                        XboxAchv.unlock('Chest Hunter');
-                        this.e.tutorial.completeStep(1);
-                    }
+                    const mined = hit;
+                    this.e.editBlock(mined.x, mined.y, mined.z, BLOCKS.AIR, () => {
+                        this.e.audio.playDig(prop.sound || 'dirt');
+                        this.e.particles.spawn(new THREE.Vector3(mined.x, mined.y, mined.z), mined.id, 10);
+                        this.e.drops.spawn(new THREE.Vector3(mined.x, mined.y, mined.z), mined.id, false);
+                        if(mined.id === BLOCKS.WOOD) {
+                            XboxAchv.unlock('Getting Wood');
+                            this.e.tutorial.completeStep(2);
+                        } else if(mined.id === BLOCKS.CHEST && this.e.world.isStarterChest(mined.x, mined.y, mined.z)) {
+                            XboxAchv.unlock('Chest Hunter');
+                            this.e.tutorial.completeStep(1);
+                        }
+                    });
 
                     this.clearMiningProgress();
                     hit = this.raycastBlock();
@@ -4367,6 +4242,7 @@ class GameEngine {
     }
 
     saveGame(manual = false) {
+        if(this.room) return false;
         if(!this.started && !this.loadedSave) return false;
         const player = this.player;
         const data = {
@@ -4539,6 +4415,16 @@ class GameEngine {
         this.requestLock();
     }
 
+    editBlock(x, y, z, id, accepted) {
+        if (this.room) {
+            if (!this.room.ready || !this.roomScene.sendPose()) return false;
+            return this.room.edit({ x, y, z, id, before: this.world.getG(x, y, z) }, accepted);
+        }
+        if (!this.world.setG(x, y, z, id)) return false;
+        accepted();
+        return true;
+    }
+
     setPaused(state) {
         this.paused = state;
         if(state) this.saveGame(false);
@@ -4683,6 +4569,10 @@ class GameEngine {
             this.setPaused(false);
         };
         document.getElementById('btn-main-menu').onclick = () => {
+            if(this.room) {
+                document.dispatchEvent(new Event('behemoth:leave-room'));
+                return;
+            }
             this.saveGame(false);
             this.started = false;
             this.paused = false;
@@ -4891,6 +4781,7 @@ class GameEngine {
             }
         }
 
+        this.roomScene?.update(now, dt);
         this.world.processChunkQueue(6);
         this.updateTorchLights(now);
         this.world.flushMeshes();
@@ -4924,11 +4815,13 @@ function configurePointLightShader() {
     `);
 }
 
-export function createGame(settings) {
+export function createGame(settings, room = null) {
     updateLoading(35, 'Preparando texturas e iluminação…');
     configurePointLightShader();
     const game = new GameEngine(settings);
     updateLoading(65, 'Carregando mundo e biomas…');
-    game.loadSave();
+    game.room = room;
+    if (room) game.roomScene = mountRoomScene(game, room, THREE);
+    else game.loadSave();
     return game;
 }
