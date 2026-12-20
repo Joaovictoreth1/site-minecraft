@@ -1,0 +1,31 @@
+#btn-room-chat[hidden], #btn-save-world[hidden] { display: none; }
+#room-lobby label, #room-chat label { display: grid; gap: .2em; margin-block: .65em; }
+#room-lobby input, #room-chat input {
+    background: #101415;
+    border: 1px solid #87949b;
+    border-radius: .35rem;
+    padding: .45em;
+    min-width: 0;
+    width: 100%;
+}
+#room-status, #room-chat-status { margin-block: .6em; overflow-wrap: anywhere; }
+#room-hud-status {
+    position: absolute;
+    top: .5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: .35em .65em;
+    background: #101415;
+    color: white;
+    border-radius: .35em;
+    max-width: 85%;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+#room-chat-log {
+    max-height: 22vh;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    margin-block: .5em;
+}
+#room-chat-log li { padding-block: .25em; }

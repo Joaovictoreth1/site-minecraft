@@ -10,7 +10,7 @@ export default defineConfig({
         launchOptions: { args: ['--enable-unsafe-swiftshader'] },
     },
     webServer: {
-        command: 'python3 -m http.server 4380 --bind 127.0.0.1',
+        command: 'PORT=4380 HOST=127.0.0.1 npm start',
         url: 'http://127.0.0.1:4380/',
     },
 });

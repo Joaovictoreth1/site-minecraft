@@ -811,6 +811,7 @@
     </style>
     <meta name="description" content="Explore, fabrique e construa em um mundo de blocos em 3D.">
     <link rel="stylesheet" href="./assets/cinema.css">
+    <link rel="stylesheet" href="./assets/room.css">
 </head>
 <body>
 
@@ -836,6 +837,7 @@
                     <p class="cinema-lede">Comece no forte, recolha os primeiros suprimentos e transforme o terreno bloco a bloco.</p>
                     <div class="cinema-actions">
                         <button id="btn-start" class="cinema-button primary" disabled>Jogar tutorial e mundo</button>
+                        <button id="btn-friends" class="cinema-button" disabled>Jogar com amigos</button>
                         <button id="btn-new-world" class="cinema-button" style="display: none;">Novo mundo</button>
                         <button id="btn-settings-main" class="cinema-button" disabled>Configurações</button>
                         <button id="btn-open-achv" class="cinema-button" disabled>Conquistas <span id="menu-gamerscore">0/0G</span></button>
@@ -854,6 +856,30 @@
     </main>
 
     <!-- Modal de Conquistas Xbox 360 -->
+    <dialog id="room-lobby" class="cinema-dialog" aria-labelledby="room-title">
+        <h2 id="room-title">Jogar com amigos</h2>
+        <p>Crie uma sala ou entre com o código de seis caracteres de um amigo.</p>
+        <form id="room-form">
+            <label>Apelido <input name="nickname" required maxlength="24" autocomplete="nickname" autofocus></label>
+            <label>Código da sala <input name="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+            <div class="cinema-actions">
+                <button class="cinema-button primary" value="create">Criar sala</button>
+                <button class="cinema-button" value="join">Entrar na sala</button>
+            </div>
+        </form>
+        <p id="room-status" role="status"></p>
+        <button type="button" id="room-close" class="cinema-button">Voltar</button>
+    </dialog>
+    <dialog id="room-chat" class="cinema-dialog" aria-labelledby="room-chat-title">
+        <h2 id="room-chat-title">Chat da sala</h2>
+        <p id="room-chat-status" role="status"></p>
+        <ul id="room-chat-log" role="log" aria-label="Mensagens e atividade" tabindex="0"></ul>
+        <form id="room-chat-form">
+            <label>Mensagem <input name="message" required maxlength="180" autocomplete="off" autofocus></label>
+            <button class="cinema-button primary">Enviar</button>
+        </form>
+        <button type="button" class="cinema-button" id="room-chat-close">Fechar chat</button>
+    </dialog>
     <dialog id="achv-modal" class="cinema-dialog" aria-labelledby="achievements-title">
         <div class="xb-panel-box w-[650px] max-w-[94vw]">
             <div class="flex justify-between items-center border-b-2 border-zinc-600 pb-3 mb-4">
@@ -914,6 +940,7 @@
             <div class="cinema-actions">
                 <button id="btn-resume" class="cinema-button primary">Continuar jogo</button>
                 <button id="btn-save-world" class="cinema-button">Salvar mundo</button>
+                <button id="btn-room-chat" class="cinema-button" hidden>Chat da sala</button>
                 <button id="btn-settings-pause" class="cinema-button">Configurações</button>
                 <button id="btn-pause-achv" class="cinema-button">Conquistas</button>
                 <button id="btn-toggle-time" class="cinema-button">Alternar dia / noite</button>
@@ -932,6 +959,7 @@
     <button type="button" id="pointer-lock-banner">Ativar o mouse para controlar a câmera</button>
 
     <div id="hud">
+        <p id="room-hud-status" role="status" hidden></p>
         <div id="vignette"></div>
         <div id="underwater-overlay"></div>
         <div id="damage-flash"></div>

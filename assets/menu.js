@@ -1,5 +1,6 @@
 import { XboxAchv } from './achievements.js';
 import { loadSettings, normalizeSettings, readWorld, saveSettings, ranges, WORLD_KEY } from './profile.js';
+import { mountRooms } from './room-view.js';
 
 const byId = id => document.getElementById(id);
 const menu = byId('main-menu');
@@ -74,8 +75,8 @@ byId('btn-new-world').addEventListener('click', () => {
     }
 });
 
-start.addEventListener('click', async () => {
-    if (loadingGame) return;
+async function launchGame(room = null) {
+    if (loadingGame) return false;
     loadingGame = true;
     menu.inert = true;
     loading.style.display = 'flex';
@@ -83,20 +84,24 @@ start.addEventListener('click', async () => {
     try {
         if (!window.App) {
             const { createGame } = await import('./engine.js');
-            window.App = createGame(settings);
+            window.App = createGame(settings, room);
         }
         window.App.startGame();
         byId('pointer-lock-banner').focus();
+        return true;
     } catch (error) {
         byId('menu-status').textContent = 'Não foi possível iniciar o jogo. Confira se o navegador oferece suporte a WebGL.';
         console.error(error);
+        return false;
     } finally {
         loading.style.display = 'none';
         menu.inert = false;
         loadingGame = false;
         if (!window.App?.started) start.focus();
     }
-});
+}
+start.addEventListener('click', () => launchGame());
+mountRooms(launchGame);
 
 document.addEventListener('behemoth:menu', () => {
     updateWorldButton();
@@ -106,6 +111,6 @@ document.addEventListener('behemoth:menu', () => {
 XboxAchv.loadProfile();
 XboxAchv.updateUI();
 updateWorldButton();
-for (const id of ['btn-start', 'btn-settings-main', 'btn-open-achv', 'btn-how-to']) {
+for (const id of ['btn-start', 'btn-settings-main', 'btn-open-achv', 'btn-how-to', 'btn-friends']) {
     byId(id).disabled = false;
 }

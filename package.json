@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "start": "node multiplayer-server.js",
     "test": "node --test tests/*.test.js",
     "test:e2e": "playwright test",
     "check": "npm test && npm run test:e2e"
@@ -10,5 +11,8 @@
   "devDependencies": {
     "@playwright/test": "1.65.1",
     "axe-core": "4.11.1"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
   }
 }
