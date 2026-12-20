@@ -41,7 +41,7 @@ function avatar(THREE, nickname, id) {
 }
 
 function dispose(group) {
-    group.removeFromParent();
+    group.parent?.remove(group);
     const materials = new Set();
     for (const part of group.children) {
         if (part.isMesh) part.geometry.dispose();

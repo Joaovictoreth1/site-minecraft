@@ -18,6 +18,8 @@ test('two browser contexts join a room, see avatars and a placed/removed block, 
     test.setTimeout(90_000);
     const alice = await open(browser, baseURL);
     const bob = await open(browser, baseURL);
+    const bobErrors = [];
+    bob.page.on('pageerror', error => bobErrors.push(error.message));
     try {
         await alice.page.evaluate(() => localStorage.setItem('behemoth.save.v1', 'solo sentinel'));
         await alice.lobby.getByLabel('Apelido').fill('Alice');
@@ -70,6 +72,12 @@ test('two browser contexts join a room, see avatars and a placed/removed block, 
         await expect(alice.page.getByRole('button', { name: 'Jogar com amigos' })).toBeVisible();
         expect(await alice.page.evaluate(() => localStorage.getItem('behemoth.save.v1'))).toBe('solo sentinel');
         await expect(bob.page.getByRole('log')).toContainText('Alice saiu.');
+        await bob.page.getByRole('button', { name: 'Fechar chat' }).click();
+        await bob.page.getByRole('button', { name: 'Continuar jogo' }).click();
+        await expect.poll(async () => ({
+            avatars: await bob.page.evaluate(() => window.App.roomScene.avatars.size),
+            error: bobErrors[0],
+        })).toEqual({ avatars: 0, error: undefined });
     } finally {
         await Promise.all([alice.context.close(), bob.context.close()]);
     }
