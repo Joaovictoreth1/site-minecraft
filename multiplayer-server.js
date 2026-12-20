@@ -155,7 +155,10 @@ export function createHost(overrides = {}) {
                     rooms.set(code, room);
                 } else {
                     room = rooms.get(event.code);
-                    if (!room) { error('Sala não encontrada.'); return; }
+                    if (!room) {
+                        send(ws, { type: 'error', code: 'room-not-found', message: 'Sala não encontrada.' });
+                        return;
+                    }
                 }
                 if (event.type === 'resume') {
                     player = room.players.get(event.token);

@@ -1,4 +1,6 @@
+import { once } from 'node:events';
 import { expect, test } from '@playwright/test';
+import { createHost } from '../multiplayer-server.js';
 
 const menu = '/behemoth_voxel_engine%20(1).html';
 
@@ -93,6 +95,36 @@ test('unavailable multiplayer leaves the solo button and menu usable', async ({ 
     await page.getByRole('dialog').getByRole('button', { name: 'Voltar', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Jogar com amigos' })).toBeFocused();
     await expect(page.getByRole('button', { name: 'Jogar tutorial e mundo' })).toBeEnabled();
+});
+
+test('reconnecting after a server restart stops with room not found', async ({ page }) => {
+    let host = createHost();
+    try {
+        host.server.listen(0, '127.0.0.1');
+        await once(host.server, 'listening');
+        const { port } = host.server.address();
+        await page.addInitScript(() => {
+            localStorage.setItem('behemoth.settings', JSON.stringify({ shaders: 'off', renderDistance: 2 }));
+        });
+        await page.goto('http://127.0.0.1:' + port + menu);
+        await page.getByRole('button', { name: 'Jogar com amigos' }).click();
+        await page.getByLabel('Apelido').fill('Alice');
+        await page.getByRole('button', { name: 'Criar sala' }).click();
+        await expect(page.locator('#hud')).toBeVisible();
+        const status = page.locator('#room-hud-status');
+        await expect(status).toContainText(/Conectado · Sala [A-Z2-9]{6}/);
+        const code = (await status.textContent()).split(' ').at(-1);
+
+        await host.close();
+        host = createHost();
+        host.server.listen(port, '127.0.0.1');
+        await once(host.server, 'listening');
+
+        await expect.poll(() => page.evaluate(() => window.App.room.ws === null)).toBe(true);
+        await expect(status).toHaveText('Sala ' + code + ' · Sala não encontrada.');
+    } finally {
+        await host.close();
+    }
 });
 
 test('creating a room after cancelling the lobby and continuing solo starts a multiplayer engine', async ({ browser, baseURL }) => {

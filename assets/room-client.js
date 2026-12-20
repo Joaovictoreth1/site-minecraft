@@ -87,7 +87,7 @@ export class RoomClient extends EventTarget {
             case 'error':
                 if (message.request) this.settle(message.request, false);
                 this.emit('status', message.message);
-                if (!this.ready && !this.token) this.close();
+                if (!this.ready && (!this.token || message.code === 'room-not-found')) this.close();
                 else if (!this.ready) this.ws.close();
                 break;
         }
