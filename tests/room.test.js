@@ -112,3 +112,20 @@ test('the host serves public assets but not source internals and rejects cross-o
     const foreign = new WebSocket('ws://' + base + '/room', { origin: 'https://elsewhere.example' });
     assert.match((await once(foreign, 'error'))[0].message, /403/);
 });
+
+test('host shutdown is shared by concurrent callers and disconnects active rooms', async t => {
+    const host = createHost();
+    t.after(() => host.close());
+    host.server.listen(0, '127.0.0.1');
+    await once(host.server, 'listening');
+    const ws = new WebSocket('ws://127.0.0.1:' + host.server.address().port + '/room');
+    await once(ws, 'open');
+    const welcome = once(ws, 'message');
+    ws.send(JSON.stringify({ type: 'create', nickname: 'Alice' }));
+    assert.equal(JSON.parse((await welcome)[0]).type, 'welcome');
+    const closed = once(ws, 'close');
+    const shutdown = host.close();
+    assert.equal(host.close(), shutdown);
+    await Promise.all([shutdown, closed]);
+    assert.equal(host.server.listening, false);
+});

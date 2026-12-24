@@ -103,6 +103,7 @@ export function createHost(overrides = {}) {
     const readBase = baseTerrain();
     const server = createServer(serve);
     const hub = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false });
+    let shutdown;
     const cleanup = setInterval(() => {
         for (const ws of hub.clients) {
             if (ws.alive === false) ws.terminate();
@@ -117,7 +118,7 @@ export function createHost(overrides = {}) {
             const url = new URL(origin);
             allowed = ['https:', 'http:'].includes(url.protocol) && url.host === req.headers.host;
         } catch {}
-        if (req.url !== '/room' || !allowed || hub.clients.size >= limits.sockets) {
+        if (shutdown || req.url !== '/room' || !allowed || hub.clients.size >= limits.sockets) {
             socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
             return;
         }
@@ -206,19 +207,21 @@ export function createHost(overrides = {}) {
             else remove();
             player = null;
         }
-        ws.on('close', () => detach(true));
+        ws.on('close', () => detach(!shutdown));
     });
 
     return {
         server,
         close() {
+            if (shutdown) return shutdown;
+            shutdown = new Promise(resolve => server.close(resolve));
             clearInterval(cleanup);
             for (const room of rooms.values()) for (const player of room.players.values()) {
                 clearTimeout(player.expiry);
             }
             for (const ws of hub.clients) ws.terminate();
             hub.close();
-            return new Promise(resolve => server.close(resolve));
+            return shutdown;
         },
     };
 }

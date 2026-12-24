@@ -51,6 +51,15 @@ a sala e suas alterações são descartadas. Inventário, criaturas, clima e
 progresso do tutorial são locais; posições, avatares, chat e edição de blocos
 são compartilhados. Criaturas não alteram o terreno no modo online.
 
+## Arquitetura
+
+- O navegador executa o motor voxel, renderização WebGL e jogo solo.
+- `multiplayer-server.js` serve os arquivos estáticos e replica eventos de
+  sala sobre WebSocket. O servidor valida edições contra o terreno-base e o
+  estado da sala antes de propagá-las.
+- `assets/room-protocol.js` define as mensagens aceitas. As salas são mantidas
+  em memória: não escale horizontalmente sem implementar estado compartilhado.
+
 ## Testes
 
 Execute `npm ci`, `npx playwright install chromium` e `npm run check`. O
