@@ -15,6 +15,12 @@ test('protocol rejects malformed, oversized text, tools, bedrock and out-of-rang
     assert.deepEqual(decode('{"type":"create","nickname":"  João  "}'), { type: 'create', nickname: 'João', code: undefined });
 });
 
+test('chat accepts the maximum length after trimming surrounding spaces', () => {
+    const text = 'a'.repeat(180);
+    assert.deepEqual(decode(JSON.stringify({ type: 'chat', text: ' ' + text + ' ' })), { type: 'chat', text });
+    assert.equal(decode(JSON.stringify({ type: 'chat', text: '   ' })), null);
+});
+
 test('authority rejects stale edits, invalid replacement, reach and limits, and frees reverted cells', () => {
     const room = { edits: new Map() };
     const air = () => BLOCKS.AIR;
