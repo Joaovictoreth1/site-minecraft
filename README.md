@@ -39,7 +39,9 @@ Node com `npm ci` e `npm start`, ouvindo em `0.0.0.0` na porta esperada pela
 plataforma; mantenha apenas uma instância. Use o mesmo endereço público HTTPS
 para abrir o jogo e para o WebSocket (o navegador escolhe WSS
 automaticamente). Se houver um proxy, preserve o cabeçalho Host público.
-Nenhum serviço externo é necessário para jogar na rede local.
+Nenhum serviço externo é necessário para jogar na rede local. Se a página
+abrir pelo proxy, mas o jogo não entrar na sala, confira se o proxy encaminha
+a conexão WebSocket em `/room` para a mesma instância que serve a página.
 
 O servidor é para grupos de confiança, não um servidor oficial de Minecraft.
 O código da sala funciona como convite; não há contas nem moderação. Cada
