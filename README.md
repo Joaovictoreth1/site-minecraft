@@ -62,6 +62,10 @@ são compartilhados. Criaturas não alteram o terreno no modo online.
 - `assets/room-protocol.js` define as mensagens aceitas. As salas são mantidas
   em memória: não escale horizontalmente sem implementar estado compartilhado.
 
+No modo solo, o mundo salvo é local ao perfil e à origem (protocolo,
+domínio e porta). Trocar de origem não carrega o mundo anterior; o código
+de sala também não transfere o progresso solo.
+
 ## Testes
 
 Execute `npm ci`, `npx playwright install chromium` e `npm run check`. O
