@@ -9,7 +9,7 @@
     "check": "npm test && npm run test:e2e"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.66.1",
     "axe-core": "4.11.1"
   },
   "dependencies": {
