@@ -119,6 +119,16 @@ test('the host serves public assets but not source internals and rejects cross-o
     assert.match((await once(foreign, 'error'))[0].message, /403/);
 });
 
+test('joining a missing room reports a retryable state on the same connection', async t => {
+    const base = await setup(t);
+    const player = await connect(base);
+    player.send({ type: 'join', code: 'ABC234', nickname: 'Alice' });
+    assert.equal((await player.next('error')).code, 'room-not-found');
+    player.send({ type: 'create', nickname: 'Alice' });
+    assert.equal((await player.next('welcome')).self.nickname, 'Alice');
+    await player.close();
+});
+
 test('host shutdown is shared by concurrent callers and disconnects active rooms', async t => {
     const host = createHost();
     t.after(() => host.close());
