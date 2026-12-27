@@ -15,6 +15,14 @@ test('settings preserve silence, clamp values and keep the existing preset IDs',
     assert.equal(normalizeSettings(null, false).shaders, 'ultra');
 });
 
+test('settings fall back for nonfinite numbers and round discrete sliders', () => {
+    const settings = normalizeSettings({ renderDistance: 3.7, fov: 'Infinity', volume: 'bad', sensitivity: 1.25 }, false);
+    assert.equal(settings.renderDistance, 4);
+    assert.equal(settings.fov, 78);
+    assert.equal(settings.volume, 80);
+    assert.equal(settings.sensitivity, 1.25);
+});
+
 function dispatch(target, type, props) {
     const event = Object.assign(new Event(type, { cancelable: true }), props);
     target.dispatchEvent(event);
