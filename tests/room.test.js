@@ -21,6 +21,16 @@ test('chat accepts the maximum length after trimming surrounding spaces', () => 
     assert.equal(decode(JSON.stringify({ type: 'chat', text: '   ' })), null);
 });
 
+test('protocol trims nicknames and enforces their length and room code', () => {
+    const code = 'ABC234';
+    const nickname = 'a'.repeat(24);
+    assert.deepEqual(decode(JSON.stringify({ type: 'join', nickname: ' ' + nickname + ' ', code })),
+        { type: 'join', nickname, code });
+    for (const patch of [{ nickname: '' }, { nickname: 'a'.repeat(25) }, { code: 'abc234' }]) {
+        assert.equal(decode(JSON.stringify({ type: 'join', nickname, code, ...patch })), null);
+    }
+});
+
 test('authority rejects stale edits, invalid replacement, reach and limits, and frees reverted cells', () => {
     const room = { edits: new Map() };
     const air = () => BLOCKS.AIR;
