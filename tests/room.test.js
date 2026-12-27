@@ -130,6 +130,13 @@ test('host shutdown is shared by concurrent callers and disconnects active rooms
     assert.equal(host.server.listening, false);
 });
 
+test('the static host advertises the supported methods on an unsupported request', async t => {
+    const base = await setup(t);
+    const response = await fetch('http://' + base + '/', { method: 'POST' });
+    assert.equal(response.status, 405);
+    assert.equal(response.headers.get('allow'), 'GET, HEAD');
+});
+
 test('asset HEAD preserves GET metadata without returning the file body', async t => {
     const base = await setup(t);
     const url = 'http://' + base + '/assets/terrain.js';
