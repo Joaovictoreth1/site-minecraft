@@ -129,3 +129,15 @@ test('host shutdown is shared by concurrent callers and disconnects active rooms
     await Promise.all([shutdown, closed]);
     assert.equal(host.server.listening, false);
 });
+
+test('asset HEAD preserves GET metadata without returning the file body', async t => {
+    const base = await setup(t);
+    const url = 'http://' + base + '/assets/terrain.js';
+    const get = await fetch(url);
+    const size = (await get.arrayBuffer()).byteLength;
+    const head = await fetch(url, { method: 'HEAD' });
+    assert.equal(head.status, 200);
+    assert.equal(head.headers.get('content-length'), String(size));
+    assert.equal(head.headers.get('content-type'), get.headers.get('content-type'));
+    assert.equal(await head.text(), '');
+});
