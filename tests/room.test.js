@@ -153,6 +153,17 @@ test('the static host advertises the supported methods on an unsupported request
     assert.equal(response.headers.get('allow'), 'GET, HEAD');
 });
 
+test('static responses identify their content and prevent MIME sniffing', async t => {
+    const base = await setup(t);
+    for (const [path, type] of [['/', 'text/html'], ['/assets/terrain.js', 'text/javascript']]) {
+        const response = await fetch('http://' + base + path);
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.get('content-type'), type + '; charset=utf-8');
+        assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+        await response.body.cancel();
+    }
+});
+
 test('asset HEAD preserves GET metadata without returning the file body', async t => {
     const base = await setup(t);
     const url = 'http://' + base + '/assets/terrain.js';
