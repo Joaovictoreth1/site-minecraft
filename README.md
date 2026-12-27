@@ -65,3 +65,6 @@ são compartilhados. Criaturas não alteram o terreno no modo online.
 Execute `npm ci`, `npx playwright install chromium` e `npm run check`. O
 Playwright inicia o próprio servidor e usa dois contextos independentes para
 verificar a sala. Não é preciso abrir portas externas para testar.
+
+Para isolar uma falha, use `npm test` para protocolo, servidor e perfil local;
+use `npm run test:e2e` para testar o jogo e as salas no Chromium.
