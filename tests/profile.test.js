@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { normalizeSettings } from '../assets/profile.js';
+import { normalizeSettings, readWorld, WORLD_KEY } from '../assets/profile.js';
 import { bindAction, bindHold } from '../assets/input.js';
 
 test('settings preserve silence, clamp values and keep the existing preset IDs', () => {
@@ -21,6 +21,20 @@ test('settings fall back for nonfinite numbers and round discrete sliders', () =
     assert.equal(settings.fov, 78);
     assert.equal(settings.volume, 80);
     assert.equal(settings.sensitivity, 1.25);
+});
+
+test('world loading ignores obsolete and corrupt saves without deleting them', t => {
+    const storage = new Map();
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+        getItem: key => storage.get(key),
+        removeItem: key => storage.delete(key),
+    } });
+    t.after(() => { delete globalThis.localStorage; });
+    for (const [raw, expected] of [['{"v":1}', { v: 1 }], ['{"v":2}', null], ['{', null]]) {
+        storage.set(WORLD_KEY, raw);
+        assert.deepEqual(readWorld(), expected);
+        assert.equal(storage.get(WORLD_KEY), raw);
+    }
 });
 
 function dispatch(target, type, props) {
