@@ -12,7 +12,7 @@ const ACHIEVEMENTS_LIST = [
 ];
 
 export class XboxAchv {
-    static unlock(id) {1
+    static unlock(id) {
         let ach = ACHIEVEMENTS_LIST.find(a => a.id === id);
         if (!ach || ach.unlocked) return;
         ach.unlocked = true;
