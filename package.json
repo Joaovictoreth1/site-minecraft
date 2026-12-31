@@ -10,7 +10,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
-    "axe-core": "4.11.1"
+    "axe-core": "4.14.1"
   },
   "dependencies": {
     "ws": "8.23.4"
